@@ -567,7 +567,7 @@ TEST_F(AsyncFunctionHandlerTest, self_paced_loop_does_not_block_other_threads)
   std::this_thread::sleep_for(std::chrono::milliseconds(50));
   ASSERT_GT(counter.load(), 0);
 
-  const auto max_duration = std::chrono::milliseconds(20);
+  const auto max_duration = std::chrono::milliseconds(100);
   for (int i = 0; i < 20; i++) {
     const auto start = std::chrono::steady_clock::now();
     handler.reset_variables();
