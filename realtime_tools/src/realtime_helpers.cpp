@@ -441,4 +441,39 @@ std::pair<bool, std::string> check_realtime_cpu_affinity(
   return check_realtime_cpu_affinity(cores, get_isolated_cpus(), allow_non_realtime_cores);
 }
 
+std::string get_process_cpuset()
+{
+#if defined(_WIN32) || defined(__APPLE__)
+  return "";
+#else
+  std::string line;
+  std::ifstream cpuset_file("/proc/self/cpuset", std::ios::in);
+  if (cpuset_file.is_open() && std::getline(cpuset_file, line) && !line.empty()) {
+    return line;
+  }
+  std::ifstream cgroup_file("/proc/self/cgroup", std::ios::in);
+  while (cgroup_file.is_open() && std::getline(cgroup_file, line)) {
+    if (line.rfind("0::", 0) == 0) {
+      return line.substr(3);
+    }
+  }
+  return "";
+#endif
+}
+
+std::string describe_cpu_setup(
+  const std::vector<int> & cores, const std::vector<int> & isolated_cores)
+{
+  std::string description =
+    cores.empty() ? "Not pinned to CPU cores." : "CPU cores " + join_cpus(cores) + ".";
+  description += " Reserved real-time cores of the system: ";
+  description += isolated_cores.empty()
+                   ? "none (isolcpus, nohz_full and cpuset.cpus.isolated are empty)."
+                   : join_cpus(isolated_cores) + ".";
+  const std::string cpuset = get_process_cpuset();
+  description +=
+    " Cpuset of the process: " + (cpuset.empty() ? std::string("unknown") : cpuset) + ".";
+  return description;
+}
+
 }  // namespace realtime_tools

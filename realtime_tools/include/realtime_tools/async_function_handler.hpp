@@ -343,6 +343,9 @@ public:
     if (params_.cpu_affinity_cores.empty()) {
       params_.cpu_affinity_cores = isolated_cores;
     }
+    RCLCPP_INFO(
+      params.logger, "Async thread '%s': %s", params_.thread_name.c_str(),
+      realtime_tools::describe_cpu_setup(params_.cpu_affinity_cores, isolated_cores).c_str());
     pause_thread_ = params.wait_until_initial_trigger;
   }
 

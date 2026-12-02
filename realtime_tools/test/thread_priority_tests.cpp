@@ -150,3 +150,15 @@ TEST(thread_priority, check_realtime_cpu_affinity_with_isolated_cpus)
   EXPECT_TRUE(result.first);
   EXPECT_THAT(result.second, ::testing::HasSubstr("NOT guaranteed"));
 }
+
+TEST(CpuSetup, describe_cpu_setup)
+{
+  const std::string none = realtime_tools::describe_cpu_setup({}, {});
+  EXPECT_NE(none.find("Not pinned to CPU cores."), std::string::npos);
+  EXPECT_NE(none.find("Reserved real-time cores of the system: none"), std::string::npos);
+  EXPECT_NE(none.find("Cpuset of the process: "), std::string::npos);
+
+  const std::string pinned = realtime_tools::describe_cpu_setup({2, 3}, {2, 3});
+  EXPECT_NE(pinned.find("CPU cores [2, 3]."), std::string::npos);
+  EXPECT_NE(pinned.find("Reserved real-time cores of the system: [2, 3]."), std::string::npos);
+}

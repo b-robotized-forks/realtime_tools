@@ -207,6 +207,23 @@ std::pair<bool, std::string> check_realtime_cpu_affinity(
 std::pair<bool, std::string> check_realtime_cpu_affinity(
   const std::vector<int> & cores, bool allow_non_realtime_cores);
 
+/**
+ * Get the cpuset (cgroup) of this process, e.g. "/ctrlx.rt" on a ctrlX CORE.
+ * Reads /proc/self/cpuset (cgroup v1) or the "0::" line of /proc/self/cgroup (cgroup v2).
+ * \returns the cpuset path, or an empty string if it is not available.
+*/
+std::string get_process_cpuset();
+
+/**
+ * Describe the CPU setup of a real-time thread in one line, for the log.
+ * \param[in] cores the CPU cores of the thread. Empty means that the thread is not pinned.
+ * \param[in] isolated_cores the reserved real-time cores, see get_isolated_cpus().
+ * \returns e.g. "CPU cores [2, 3]. Reserved real-time cores of the system: none (isolcpus,
+ * nohz_full and cpuset.cpus.isolated are empty). Cpuset of the process: /ctrlx.rt."
+*/
+std::string describe_cpu_setup(
+  const std::vector<int> & cores, const std::vector<int> & isolated_cores);
+
 }  // namespace realtime_tools
 
 #endif  // REALTIME_TOOLS__REALTIME_HELPERS_HPP_
